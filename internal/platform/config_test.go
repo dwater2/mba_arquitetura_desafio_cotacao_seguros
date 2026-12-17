@@ -3,6 +3,7 @@ package platform
 import (
 	"reflect"
 	"testing"
+	"time"
 )
 
 func env(pairs map[string]string) func(string) string {
@@ -28,6 +29,13 @@ func TestDefaultConfigPointsAtTheComposeEnvironment(t *testing.T) {
 	}
 	if !reflect.DeepEqual(cfg.Tenants, []string{"corretora-a", "corretora-b"}) {
 		t.Errorf("brokers %v, want corretora-a and corretora-b", cfg.Tenants)
+	}
+	if cfg.PartnerTimeout != 2*time.Second || cfg.BreakerFailureThreshold != 3 ||
+		cfg.BreakerFailureWindow != 10*time.Second || cfg.BreakerOpenDuration != 10*time.Second {
+		t.Errorf("unexpected resilience defaults: %+v", cfg)
+	}
+	if cfg.CacheTTL != 300*time.Second || cfg.RedisAddress != "localhost:6379" {
+		t.Errorf("unexpected cache defaults: %+v", cfg)
 	}
 }
 
@@ -109,6 +117,13 @@ func TestInvalidConfigFails(t *testing.T) {
 		"repeated partner":                   {"PARTNER_ENDPOINTS": "a=http://a:8080,a=http://b:8080"},
 		"empty partner list":                 {"PARTNER_ENDPOINTS": " , "},
 		"empty tenant list":                  {"TENANTS": " , "},
+		"invalid partner timeout":            {"PARTNER_TIMEOUT": "forever"},
+		"zero partner timeout":               {"PARTNER_TIMEOUT": "0s"},
+		"invalid breaker threshold":          {"BREAKER_FAILURE_THRESHOLD": "three"},
+		"zero breaker window":                {"BREAKER_FAILURE_WINDOW": "0s"},
+		"empty Redis address":                {"REDIS_ADDRESS": " "},
+		"negative cache TTL":                 {"CACHE_TTL": "-1s"},
+		"short cache key secret":             {"CACHE_KEY_SECRET": "not-a-secret"},
 		"collector without scheme":           {"OTEL_EXPORTER_OTLP_ENDPOINT": "otel-collector:4317"},
 		"collector without host":             {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://"},
 		"OTEL_SDK_DISABLED is not a boolean": {"OTEL_SDK_DISABLED": "maybe"},

@@ -1,0 +1,17 @@
+Execucao suplementar para formar uma serie temporal no Prometheus.
+Perfis default das parceiras mantidos; execucao separada da carga padrao usada na comparacao.
+
+Comando:
+docker compose run --rm loadgen -requests 40 -concurrency 1 -baseline 0 -distinct 40 -duration 2m -tenant corretora-b
+
+Janela: 2026-12-17 18:39:20 UTC a 18:40:32 UTC.
+
+loadgen - http://quotation-api:8080/quotes - tenant corretora-b - 40 riscos distintos
+
+load - 40 requisicoes, 1 em voo
+  sucesso       40 de 40 (100%)
+  latencia      p50 1,81 s; p95 2,03 s; p99 2,05 s; maximo 2,05 s
+  vazao         0,6 req/s em 72,44 s
+
+Este p95 do loadgen descreve somente esta amostra suplementar. O resultado padrao 200/50
+permanece em depois-reproduce.txt.

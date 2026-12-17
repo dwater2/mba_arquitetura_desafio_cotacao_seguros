@@ -1,0 +1,370 @@
+Execution: current PoC checkout, unchanged default partner profiles, equivalent to make reproduce.
+Command: docker compose up -d --build --wait
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-slow Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-degrading Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-quotation-api Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-flaky Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.58kB 0.0s done
+#1 DONE 0.0s
+
+#2 [partner-flaky internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [partner-degrading internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [quotation-api internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.3s
+
+#5 [partner-degrading internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [partner-flaky build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#6 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#6 DONE 0.0s
+
+#7 [partner-slow stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#7 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#7 DONE 0.0s
+
+#8 [quotation-api internal] load build context
+#8 transferring context: 2.31kB done
+#8 DONE 0.0s
+
+#9 [quotation-api build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/quotation-api
+#9 CACHED
+
+#10 [quotation-api stage-1 2/2] COPY --from=build /out/app /app
+#10 CACHED
+
+#11 [partner-slow build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [partner-slow build 3/6] COPY go.mod go.sum ./
+#12 CACHED
+
+#13 [partner-slow build 4/6] RUN go mod download
+#13 CACHED
+
+#14 [partner-slow build 5/6] COPY . .
+#14 CACHED
+
+#15 [partner-slow build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/partner-mock
+#15 CACHED
+
+#16 [partner-slow stage-1 2/2] COPY --from=build /out/app /app
+#16 CACHED
+
+#17 [partner-flaky] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:110b1781647d2c41505d85093bc6daebd3d2fbfc6b67bed843fb734721c8e2a3 done
+#17 exporting config sha256:e0d23d4c6a380f9edfc77e7792ceefbaca795bbbef4fc0905cd4bb83dfe2e007 done
+#17 exporting attestation manifest sha256:c0b3d27120296499cbb96eccf0c74ddbf3a2220b6d0ccabdb6722fb09e645ed2 0.0s done
+#17 exporting manifest list sha256:a996e6d8280d92a4bd1fbe5404bc57c9f1d4044a659e0d6f1718b213c7c9ea5d
+#17 exporting manifest list sha256:a996e6d8280d92a4bd1fbe5404bc57c9f1d4044a659e0d6f1718b213c7c9ea5d 0.0s done
+#17 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-flaky:latest done
+#17 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-flaky:latest done
+#17 DONE 0.1s
+
+#18 [quotation-api] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:0b6139affa98fbe282f08107cafa1849376076797d47f9418799f22c1834082e done
+#18 exporting config sha256:348c8157f2eda9d8f65fdc4c4de52e5d2bfedb36fd9dc10fab8834127bea9c3c done
+#18 exporting attestation manifest sha256:4d87e87b5b0b666b360e0120116bffd8fa90e8dbe08000f4ed954a5edda6d877 0.0s done
+#18 exporting manifest list sha256:ec14d3dc38a267bb01f7b4ea17f5f4ac17c509dd56f19d5de5f6462d5ad5b105 0.0s done
+#18 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-quotation-api:latest done
+#18 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-quotation-api:latest done
+#18 DONE 0.1s
+
+#19 [partner-slow] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:65106ef8d50a80f230b341608ed0a9c3838cdcf6a20f0f9e6c5742109c5a7a48 done
+#19 exporting config sha256:81db229ce7e6a318b7849e4979bf2c3fe97297d0a21aeadb5f42c3240b8046bf done
+#19 exporting attestation manifest sha256:7619f8f0ce5af5ca87ba82e5fac44850260ed248ee1cbbcd8590f8d0ad2e8231 0.0s done
+#19 exporting manifest list sha256:9e8b79a53500b2cbefcb321079421b2dd5c22dab4ab020d9cb807aec14ab5b87 0.0s done
+#19 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-slow:latest done
+#19 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-slow:latest done
+#19 DONE 0.1s
+
+#20 [partner-degrading] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:a808a369564aad5bb9dc03c5eaa2331162219b630d2ea1740f724e12b9732b3f done
+#20 exporting config sha256:b3797c457b5b03976ef8a2851e8beec7da27f40bd1b54e5d6a000c27bf32d5c3 done
+#20 exporting attestation manifest sha256:e700b93f3d7a391772e90fca2dcc9eb04f4d79a15da85d74f8dfc7cd223e6852 0.0s done
+#20 exporting manifest list sha256:54ea4585840a4d89e43774f52e86eafb3628b9d7d72b83da6d370b971f16ff94 0.0s done
+#20 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-degrading:latest done
+#20 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-degrading:latest done
+#20 DONE 0.1s
+
+#21 [quotation-api] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#22 [partner-flaky] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [partner-slow] resolving provenance for metadata file
+#23 DONE 0.1s
+
+#24 [partner-degrading] resolving provenance for metadata file
+#24 DONE 0.0s
+ Image mba_arquitetura_desafio_cotacao_seguros-quotation-api Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-flaky Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-slow Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-degrading Built 
+ Container cotacao-otel-collector Running 
+ Container cotacao-partner-flaky Running 
+ Container cotacao-partner-slow Running 
+ Container cotacao-redis Running 
+ Container cotacao-quotation-api Running 
+ Container cotacao-partner-degrading Running 
+ Container cotacao-prometheus Running 
+ Container cotacao-jaeger Running 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-flaky Healthy 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-redis Waiting 
+ Container cotacao-quotation-api Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-prometheus Waiting 
+ Container cotacao-jaeger Waiting 
+ Container cotacao-otel-collector Waiting 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-jaeger Healthy 
+ Container cotacao-prometheus Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Container cotacao-otel-collector Healthy 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-quotation-api Healthy 
+ Container cotacao-redis Healthy 
+
+Command: docker compose run --rm --build loadgen
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-slow Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-quotation-api Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-flaky Building 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-degrading Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.58kB 0.0s done
+#1 DONE 0.0s
+
+#2 [quotation-api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [partner-degrading internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [partner-slow internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.3s
+
+#5 [partner-slow internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [partner-degrading build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#6 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#6 DONE 0.0s
+
+#7 [partner-slow stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#7 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#7 DONE 0.0s
+
+#8 [partner-degrading internal] load build context
+#8 transferring context: 2.31kB done
+#8 DONE 0.0s
+
+#9 [partner-flaky build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/partner-mock
+#9 CACHED
+
+#10 [partner-flaky stage-1 2/2] COPY --from=build /out/app /app
+#10 CACHED
+
+#11 [partner-flaky build 5/6] COPY . .
+#11 CACHED
+
+#12 [partner-flaky build 2/6] WORKDIR /src
+#12 CACHED
+
+#13 [partner-flaky build 3/6] COPY go.mod go.sum ./
+#13 CACHED
+
+#14 [quotation-api build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/quotation-api
+#14 CACHED
+
+#15 [partner-flaky build 4/6] RUN go mod download
+#15 CACHED
+
+#16 [quotation-api stage-1 2/2] COPY --from=build /out/app /app
+#16 CACHED
+
+#17 [partner-degrading] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:a808a369564aad5bb9dc03c5eaa2331162219b630d2ea1740f724e12b9732b3f done
+#17 exporting config sha256:b3797c457b5b03976ef8a2851e8beec7da27f40bd1b54e5d6a000c27bf32d5c3 done
+#17 exporting attestation manifest sha256:3c5a422c1afcaaac3446a954f329db5d639eefe2f25420e3d5ae9ca4b3070350 0.0s done
+#17 exporting manifest list sha256:fba24b5574894a545028b9d629d6146cef5d0cebdd097a54f1fc47ebc88afc84
+#17 exporting manifest list sha256:fba24b5574894a545028b9d629d6146cef5d0cebdd097a54f1fc47ebc88afc84 0.0s done
+#17 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-degrading:latest done
+#17 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-degrading:latest done
+#17 DONE 0.1s
+
+#18 [partner-slow] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:65106ef8d50a80f230b341608ed0a9c3838cdcf6a20f0f9e6c5742109c5a7a48 done
+#18 exporting config sha256:81db229ce7e6a318b7849e4979bf2c3fe97297d0a21aeadb5f42c3240b8046bf done
+#18 exporting attestation manifest sha256:3122928c78f22b2de77cfe1fe9c2548d8e5feb1bb95dc3bb7ffb6ecdccc3433f 0.0s done
+#18 exporting manifest list sha256:548d97ef5cef29675bcc2ad32845cf07a31b39faecb1c523b692503663f452cb 0.0s done
+#18 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-slow:latest done
+#18 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-slow:latest done
+#18 DONE 0.1s
+
+#19 [partner-flaky] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:110b1781647d2c41505d85093bc6daebd3d2fbfc6b67bed843fb734721c8e2a3 done
+#19 exporting config sha256:e0d23d4c6a380f9edfc77e7792ceefbaca795bbbef4fc0905cd4bb83dfe2e007 done
+#19 exporting attestation manifest sha256:aa4e026c4b43998c05a93b87a67414b2d9251c9a0bf305a1458ab1c5ea47c3ef 0.0s done
+#19 exporting manifest list sha256:2fdd88d82d2b268fbaa806b9c7d70c8fdce29a8ab9fc328ee33156656a4fd1ed 0.0s done
+#19 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-flaky:latest done
+#19 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-partner-flaky:latest done
+#19 DONE 0.1s
+
+#20 [quotation-api] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:0b6139affa98fbe282f08107cafa1849376076797d47f9418799f22c1834082e done
+#20 exporting config sha256:348c8157f2eda9d8f65fdc4c4de52e5d2bfedb36fd9dc10fab8834127bea9c3c done
+#20 exporting attestation manifest sha256:0f444231e03dc3bcf4bd0c6989b468c78ed3f0948272db4276eafe0605e41e01 0.0s done
+#20 exporting manifest list sha256:745a9c851079b1432cf7cb4cf54c231c8bfb8c1be703b1fbf02dc71b585b326e 0.0s done
+#20 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-quotation-api:latest done
+#20 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-quotation-api:latest done
+#20 DONE 0.1s
+
+#21 [partner-degrading] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#22 [partner-flaky] resolving provenance for metadata file
+#22 DONE 0.0s
+
+#23 [partner-slow] resolving provenance for metadata file
+#23 DONE 0.1s
+
+#24 [quotation-api] resolving provenance for metadata file
+#24 DONE 0.0s
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-slow Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-quotation-api Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-degrading Built 
+ Image mba_arquitetura_desafio_cotacao_seguros-partner-flaky Built 
+ Container cotacao-jaeger Running 
+ Container cotacao-partner-flaky Running 
+ Container cotacao-partner-slow Running 
+ Container cotacao-partner-degrading Running 
+ Container cotacao-otel-collector Running 
+ Container cotacao-quotation-api Running 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Container cotacao-partner-degrading Healthy 
+ Image mba_arquitetura_desafio_cotacao_seguros-loadgen Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.06kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#6 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#6 DONE 0.0s
+
+#7 [build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#7 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 2.31kB done
+#8 DONE 0.0s
+
+#9 [build 2/6] WORKDIR /src
+#9 CACHED
+
+#10 [build 3/6] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [build 4/6] RUN go mod download
+#11 CACHED
+
+#12 [build 5/6] COPY . .
+#12 CACHED
+
+#13 [build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/loadgen
+#13 DONE 9.6s
+
+#6 [stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#6 CACHED
+
+#14 [stage-1 2/2] COPY --from=build /out/app /app
+#14 DONE 0.0s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.6s done
+#15 exporting manifest sha256:1127bcefa321212d347d8e07749319aaa42d0cc633c8de87dadec2bf92dbbc86 done
+#15 exporting config sha256:f4472285ce70ff5db3c1ac242e5565fa94fefd9cbfed63faff052927884a191b done
+#15 exporting attestation manifest sha256:9fbac54786747756a72245dab700420b6299825c6f40210084d1a6a557a06743 done
+#15 exporting manifest list sha256:ff48f86d9f1e433df307371a6889b4bca83cc7680fd6bc2f672fa39f1d6c567e done
+#15 naming to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-loadgen:latest done
+#15 unpacking to docker.io/library/mba_arquitetura_desafio_cotacao_seguros-loadgen:latest 0.1s done
+#15 DONE 0.7s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image mba_arquitetura_desafio_cotacao_seguros-loadgen Built 
+ Container cotacao-quotation-api Waiting 
+ Container cotacao-quotation-api Healthy 
+ Container mba_arquitetura_desafio_cotacao_seguros-loadgen-run-15f69d0e0ee2 Creating 
+ Container mba_arquitetura_desafio_cotacao_seguros-loadgen-run-15f69d0e0ee2 Created 
+baseline: 10 requests, one at a time...
+load: 200 requests, 50 at a time...
+
+loadgen · http://quotation-api:8080/quotes · tenant corretora-a · 5 distinct quotes
+
+baseline — 10 requests, 1 in flight, 18:34:04 UTC to 18:34:17 UTC
+  success        10 of 10 (100%)
+  latency        p50 1.84s   p95 2.04s   p99 2.04s   max 2.04s
+  throughput     0.7 req/s in 13.55s
+
+load — 200 requests, 50 in flight, 18:34:17 UTC to 18:34:21 UTC
+  success        200 of 200 (100%)
+  latency        p50 0ms   p95 3.82s   p99 3.85s   max 3.87s
+  throughput     51.3 req/s in 3.90s
+
+baseline → load
+  p95 latency    2.04s → 3.82s   1.9x
+  max latency    2.04s → 3.87s   1.9x
+  success        100% → 100%
+  throughput     0.7 → 51.3 req/s
+
+where to look
+  Jaeger         http://localhost:16686 · service quotation-api · operation POST /quotes
+  load window    18:34:17 UTC to 18:34:21 UTC (sort by longest first)
+  step by step   docs/roteiro-cenario-de-falha.md
+

@@ -1,0 +1,21 @@
+Evidencias DEPOIS — Jaeger UI
+
+Cache hit
+- URL: http://localhost:16686/trace/a4e8d8055ef026d3aedf28b09205e488
+- Trace ID: a4e8d8055ef026d3aedf28b09205e488
+- Inicio: 2026-12-17 18:36:17.768 UTC.
+- Operacao: POST /quotes; HTTP 200; duracao 1,04 ms; um span.
+- Evento no span da API: event=quote.cache.hit.
+- Captura: depois-jaeger-cache-hit.png
+
+Short-circuit do breaker
+- URL: http://localhost:16686/trace/7c0287bbec3be9c4bda8009e38a94b2f
+- Trace ID: 7c0287bbec3be9c4bda8009e38a94b2f
+- Inicio: 2026-12-17 18:34:17.718 UTC.
+- Operacao: POST /quotes; HTTP 200 parcial; duracao 3,65 s; tres spans no total.
+- Evento no span da API: event=partner.breaker.short_circuit, partner=partner-flaky.
+- Os dois spans HTTP filhos sao das outras parceiras; nao existe chamada HTTP para partner-flaky.
+- Captura: depois-jaeger-breaker-short-circuit.png
+
+As capturas foram feitas na UI Jaeger local. Nenhum CPF, placa ou payload do pedido e incluido
+neste indice.

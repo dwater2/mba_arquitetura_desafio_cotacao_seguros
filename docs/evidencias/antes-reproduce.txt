@@ -1,0 +1,371 @@
+Execution: original HEAD checkout, default partner profiles, equivalent to make reproduce.
+Command: docker compose up -d --build --wait
+ Image prumo-before-audit-quotation-api Building 
+ Image prumo-before-audit-partner-degrading Building 
+ Image prumo-before-audit-partner-slow Building 
+ Image prumo-before-audit-partner-flaky Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.78kB 0.0s done
+#1 DONE 0.0s
+
+#2 [partner-flaky internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [partner-degrading internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [partner-degrading internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.6s
+
+#5 [partner-slow internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [partner-degrading build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#6 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#6 DONE 0.0s
+
+#7 [partner-slow stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#7 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#7 DONE 0.0s
+
+#8 [partner-slow internal] load build context
+#8 transferring context: 1.91kB done
+#8 DONE 0.0s
+
+#9 [partner-flaky build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/partner-mock
+#9 CACHED
+
+#10 [quotation-api build 4/6] RUN go mod download
+#10 CACHED
+
+#11 [quotation-api build 5/6] COPY . .
+#11 CACHED
+
+#12 [quotation-api build 3/6] COPY go.mod go.sum ./
+#12 CACHED
+
+#13 [quotation-api build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/quotation-api
+#13 CACHED
+
+#14 [quotation-api build 2/6] WORKDIR /src
+#14 CACHED
+
+#15 [partner-degrading stage-1 2/2] COPY --from=build /out/app /app
+#15 CACHED
+
+#16 [quotation-api stage-1 2/2] COPY --from=build /out/app /app
+#16 CACHED
+
+#17 [partner-slow] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:fc46f44ebca70b50775856acb015b243fa4ec1eca979ce0a6ddb334a3f7193c7 done
+#17 exporting config sha256:c6b647060eb8c6ddff3ac24415661526c8f6b7852163bf2540c628730284b05c done
+#17 exporting attestation manifest sha256:8bb4d6f5e193b0058e8d505e61ff94257a1159fa3b2de36f6c079f5c13c44fd8 0.0s done
+#17 exporting manifest list sha256:a8dc482a764a198e20417831fc990edee90d85c419d2cdb8f293461504c52c7a
+#17 exporting manifest list sha256:a8dc482a764a198e20417831fc990edee90d85c419d2cdb8f293461504c52c7a 0.0s done
+#17 naming to docker.io/library/prumo-before-audit-partner-slow:latest 0.0s done
+#17 unpacking to docker.io/library/prumo-before-audit-partner-slow:latest done
+#17 DONE 0.1s
+
+#18 [partner-degrading] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:b8d11040b2a97429fcdf44aebc5c1eb6ac33e71de176dd3da557bd127b82aa5e done
+#18 exporting config sha256:68e1bbeca268ec4b0f7fe31de031df0fb501e20d9e8a393fbaba9614752b8d66 done
+#18 exporting attestation manifest sha256:15f062e1e43fdd2352a5d0bb95d711d948eeb72526f380e971d0339d6faefb9a 0.0s done
+#18 exporting manifest list sha256:40cf7f23beabc877eed94f50230f35dfad773966557ab8bd5de081c694e10982 0.0s done
+#18 naming to docker.io/library/prumo-before-audit-partner-degrading:latest done
+#18 unpacking to docker.io/library/prumo-before-audit-partner-degrading:latest 0.0s done
+#18 DONE 0.2s
+
+#19 [quotation-api] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:bd7d72a30279c6d60127e13fd416bec12bbf0d5d0b5c3ee356a20e4236cdb194 done
+#19 exporting config sha256:1a949271c3f1dea2e9882ab87758912667c6a4041880fe36d30234953ad6d5df done
+#19 exporting attestation manifest sha256:1130d5d9f3543a94a704da5042ace747da85e66794c6936c583430657bab5dc2 0.0s done
+#19 exporting manifest list sha256:20c8368620e7e3ede0835d64ebc180904a37d44e0463c7d7bdf8bc5db201d92f 0.0s done
+#19 naming to docker.io/library/prumo-before-audit-quotation-api:latest done
+#19 unpacking to docker.io/library/prumo-before-audit-quotation-api:latest 0.0s done
+#19 DONE 0.2s
+
+#20 [partner-flaky] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:87ab3d9840427afd06e44329b800ed068a940d3456d84b88afa381ceffabc655 done
+#20 exporting config sha256:a71c7112c38c12e864897c35249abbfbcb71dca57ef053f4e236076cad4f638d done
+#20 exporting attestation manifest sha256:4805086d750f0979e64d3221250acfbe3b8e8ed1a4645ca99e6994650dc1f463 0.0s done
+#20 exporting manifest list sha256:9d7593375ed7b5e36d9717ac7993d26c953a6762ba6258948c573cd2c28694dc 0.0s done
+#20 naming to docker.io/library/prumo-before-audit-partner-flaky:latest done
+#20 unpacking to docker.io/library/prumo-before-audit-partner-flaky:latest 0.0s done
+#20 DONE 0.2s
+
+#21 [partner-slow] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#22 [partner-degrading] resolving provenance for metadata file
+#22 DONE 0.1s
+
+#23 [partner-flaky] resolving provenance for metadata file
+#23 DONE 0.1s
+
+#24 [quotation-api] resolving provenance for metadata file
+#24 DONE 0.0s
+ Image prumo-before-audit-partner-slow Built 
+ Image prumo-before-audit-partner-degrading Built 
+ Image prumo-before-audit-partner-flaky Built 
+ Image prumo-before-audit-quotation-api Built 
+ Container cotacao-otel-collector Running 
+ Container cotacao-redis Running 
+ Container cotacao-partner-flaky Running 
+ Container cotacao-partner-degrading Running 
+ Container cotacao-jaeger Running 
+ Container cotacao-quotation-api Running 
+ Container cotacao-prometheus Running 
+ Container cotacao-partner-slow Running 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Container cotacao-quotation-api Waiting 
+ Container cotacao-prometheus Waiting 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-otel-collector Waiting 
+ Container cotacao-redis Waiting 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-jaeger Waiting 
+ Container cotacao-jaeger Healthy 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-quotation-api Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Container cotacao-redis Healthy 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-otel-collector Healthy 
+ Container cotacao-prometheus Healthy 
+
+Command: docker compose run --rm --build loadgen
+ Image prumo-before-audit-partner-degrading Building 
+ Image prumo-before-audit-quotation-api Building 
+ Image prumo-before-audit-partner-slow Building 
+ Image prumo-before-audit-partner-flaky Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.78kB 0.0s done
+#1 DONE 0.0s
+
+#2 [partner-flaky internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [quotation-api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [quotation-api internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [partner-degrading internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.3s
+
+#5 [partner-degrading internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [partner-degrading stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#6 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#6 DONE 0.0s
+
+#7 [quotation-api build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#7 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#7 DONE 0.0s
+
+#8 [quotation-api internal] load build context
+#8 transferring context: 1.91kB done
+#8 DONE 0.0s
+
+#9 [partner-degrading build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/partner-mock
+#9 CACHED
+
+#10 [partner-degrading build 3/6] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [partner-degrading build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [partner-degrading build 4/6] RUN go mod download
+#12 CACHED
+
+#13 [quotation-api build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/quotation-api
+#13 CACHED
+
+#14 [partner-degrading build 5/6] COPY . .
+#14 CACHED
+
+#15 [partner-degrading stage-1 2/2] COPY --from=build /out/app /app
+#15 CACHED
+
+#16 [quotation-api stage-1 2/2] COPY --from=build /out/app /app
+#16 CACHED
+
+#17 [partner-degrading] exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:b8d11040b2a97429fcdf44aebc5c1eb6ac33e71de176dd3da557bd127b82aa5e done
+#17 exporting config sha256:68e1bbeca268ec4b0f7fe31de031df0fb501e20d9e8a393fbaba9614752b8d66 done
+#17 exporting attestation manifest sha256:e9eba17f34ccc34d26ed963c58d65da58707cbf9dbbb7fcf4d8d01cf404c7adb 0.0s done
+#17 exporting manifest list sha256:8c62cf7da1dcd30f8e595b9e93fb1d1ba4c93dc8b1a85aa614795931cd0582a3
+#17 exporting manifest list sha256:8c62cf7da1dcd30f8e595b9e93fb1d1ba4c93dc8b1a85aa614795931cd0582a3 0.0s done
+#17 naming to docker.io/library/prumo-before-audit-partner-degrading:latest done
+#17 unpacking to docker.io/library/prumo-before-audit-partner-degrading:latest done
+#17 DONE 0.1s
+
+#18 [partner-flaky] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:87ab3d9840427afd06e44329b800ed068a940d3456d84b88afa381ceffabc655 done
+#18 exporting config sha256:a71c7112c38c12e864897c35249abbfbcb71dca57ef053f4e236076cad4f638d done
+#18 exporting attestation manifest sha256:43d623b0e6280f7ee7492d2fcb8f5a5c3a489139c4c31dda528bbe254e8071b8 0.0s done
+#18 exporting manifest list sha256:c3e706f99fea746df844f72e98a7dcd6fde405a6430160829fcec74513a1e793 0.0s done
+#18 naming to docker.io/library/prumo-before-audit-partner-flaky:latest done
+#18 unpacking to docker.io/library/prumo-before-audit-partner-flaky:latest done
+#18 DONE 0.1s
+
+#19 [partner-slow] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:fc46f44ebca70b50775856acb015b243fa4ec1eca979ce0a6ddb334a3f7193c7 done
+#19 exporting config sha256:c6b647060eb8c6ddff3ac24415661526c8f6b7852163bf2540c628730284b05c done
+#19 exporting attestation manifest sha256:ef710fe25faa953378d8ef6eb871e9fa1110c40b422ad4f79da0c34b3b6467aa 0.0s done
+#19 exporting manifest list sha256:d6b5a23be72da4c4c62f40d16ff594a4f1897f5af70c1c01ec98fa30b3907bed 0.0s done
+#19 naming to docker.io/library/prumo-before-audit-partner-slow:latest done
+#19 unpacking to docker.io/library/prumo-before-audit-partner-slow:latest done
+#19 DONE 0.1s
+
+#20 [quotation-api] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:bd7d72a30279c6d60127e13fd416bec12bbf0d5d0b5c3ee356a20e4236cdb194 done
+#20 exporting config sha256:1a949271c3f1dea2e9882ab87758912667c6a4041880fe36d30234953ad6d5df done
+#20 exporting attestation manifest sha256:6aa4a0c3b4d69385a0be80a2567c1e069ea6b5250d7f704cd6a5649ed8d9f8d0 0.0s done
+#20 exporting manifest list sha256:ae1fec5da6f27717ed780a9fadfb326fb7716d8826f2fd07c716d4c3dcb6665e 0.0s done
+#20 naming to docker.io/library/prumo-before-audit-quotation-api:latest done
+#20 unpacking to docker.io/library/prumo-before-audit-quotation-api:latest done
+#20 DONE 0.1s
+
+#21 [partner-degrading] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#22 [partner-flaky] resolving provenance for metadata file
+#22 DONE 0.1s
+
+#23 [quotation-api] resolving provenance for metadata file
+#23 DONE 0.0s
+
+#24 [partner-slow] resolving provenance for metadata file
+#24 DONE 0.0s
+ Image prumo-before-audit-partner-degrading Built 
+ Image prumo-before-audit-partner-flaky Built 
+ Image prumo-before-audit-partner-slow Built 
+ Image prumo-before-audit-quotation-api Built 
+ Container cotacao-partner-slow Running 
+ Container cotacao-quotation-api Running 
+ Container cotacao-otel-collector Running 
+ Container cotacao-jaeger Running 
+ Container cotacao-partner-flaky Running 
+ Container cotacao-partner-degrading Running 
+ Container cotacao-partner-slow Waiting 
+ Container cotacao-partner-degrading Waiting 
+ Container cotacao-partner-flaky Waiting 
+ Container cotacao-partner-slow Healthy 
+ Container cotacao-partner-degrading Healthy 
+ Container cotacao-partner-flaky Healthy 
+ Image prumo-before-audit-loadgen Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.31kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.25-alpine
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/alpine:3.20
+#4 DONE 0.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 128B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/2] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#6 resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc 0.0s done
+#6 DONE 0.0s
+
+#7 [build 1/6] FROM docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59
+#7 resolve docker.io/library/golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 1.91kB done
+#8 DONE 0.0s
+
+#9 [build 3/6] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [build 5/6] COPY . .
+#10 CACHED
+
+#11 [build 4/6] RUN go mod download
+#11 CACHED
+
+#12 [build 2/6] WORKDIR /src
+#12 CACHED
+
+#13 [build 6/6] RUN CGO_ENABLED=0 go build -trimpath -o /out/app ./cmd/loadgen
+#13 CACHED
+
+#14 [stage-1 2/2] COPY --from=build /out/app /app
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers done
+#15 exporting manifest sha256:7e52a81421865e33a73b6486f34074831f0c0a896f6266e821645eee0bc3d958 done
+#15 exporting config sha256:53adc58bbbe588a2ef08b7d75b12f6cc13f760d3d917e820325be105ce69d2ff done
+#15 exporting attestation manifest sha256:182047549b7d0bffd5dade7d81fa16b5d2d67d836be857a11c5fc6f5bb731427 0.0s done
+#15 exporting manifest list sha256:bbf2f1c902d33914ebe58340299510e326655b97e0bb522d4f0c17e1f5d21291 done
+#15 naming to docker.io/library/prumo-before-audit-loadgen:latest done
+#15 unpacking to docker.io/library/prumo-before-audit-loadgen:latest done
+#15 DONE 0.1s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image prumo-before-audit-loadgen Built 
+ Container cotacao-quotation-api Waiting 
+ Container cotacao-quotation-api Healthy 
+ Container prumo-before-audit-loadgen-run-8ee21c137eeb Creating 
+ Container prumo-before-audit-loadgen-run-8ee21c137eeb Created 
+baseline: 10 requests, one at a time...
+load: 200 requests, 50 at a time...
+
+loadgen · http://quotation-api:8080/quotes · tenant corretora-a · 5 distinct quotes
+
+baseline — 10 requests, 1 in flight, 18:31:11 UTC to 18:31:30 UTC
+  success        5 of 10 (50%)
+  latency        p50 1.89s   p95 2.03s   p99 2.03s   max 2.03s
+  throughput     0.5 req/s in 18.75s
+  failures       HTTP 502 from partner-flaky: 5
+
+load — 200 requests, 50 in flight, 18:31:30 UTC to 18:31:54 UTC
+  success        120 of 200 (60%)
+  latency        p50 6.11s   p95 8.00s   p99 8.03s   max 8.05s
+  throughput     8.1 req/s in 24.83s
+  failures       HTTP 502 from partner-flaky: 80
+
+baseline → load
+  p95 latency    2.03s → 8.00s   3.9x
+  max latency    2.03s → 8.05s   4.0x
+  success        50% → 60%
+  throughput     0.5 → 8.1 req/s
+
+where to look
+  Jaeger         http://localhost:16686 · service quotation-api · operation POST /quotes
+  load window    18:31:30 UTC to 18:31:54 UTC (sort by longest first)
+  step by step   docs/roteiro-cenario-de-falha.md
+

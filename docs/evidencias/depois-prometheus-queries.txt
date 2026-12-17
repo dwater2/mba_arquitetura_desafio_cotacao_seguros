@@ -1,0 +1,43 @@
+Evidencias DEPOIS — Prometheus
+
+1. p95 de POST /quotes
+
+PromQL:
+label_replace(histogram_quantile(0.95,sum by (le)(rate(http_server_request_duration_seconds_bucket{http_route="/quotes"}[1m]))),"series","p95","",".*") or label_replace(vector(0),"series","scale_min","",".*") or label_replace(vector(10),"series","scale_max","",".*")
+
+Janela do grafico: 5 minutos; fim fixado em 2026-12-17 18:40:45 UTC.
+Janela da taxa do histograma: 1 minuto. Unidade: segundos.
+Os vetores ancoram a escala em 0 e 10; o eixo visual do Prometheus vai de 0 a 11 por margem
+automatica. A captura ANTES usa a mesma PromQL, janela e escala.
+
+A serie temporal foi coletada em uma amostra suplementar de 40 riscos distintos e sequenciais,
+entre 18:39:20 e 18:40:32 UTC. O loadgen calculou p95 de 2,03 s; a serie Prometheus chegou a
+aproximadamente 2,425 s na janela consultada em 18:40:45 UTC. O comando e a saida estao em
+depois-timeseries-load.txt. A comparacao padrao 200/50 permanece no relatorio: p95 8,00 s antes
+e 3,82 s depois.
+
+2. Hit rate do cache
+
+PromQL:
+label_replace(100*sum(increase(quotation_cache_requests_total{result="hit"}[1m]))/sum(increase(quotation_cache_requests_total{result=~"hit|miss"}[1m])),"series","hit_rate_percent","",".*") or label_replace(vector(0),"series","scale_min","",".*") or label_replace(vector(100),"series","scale_max","",".*")
+
+Janela do grafico: 2 minutos; fim fixado em 2026-12-17 18:46:25 UTC.
+Janela movel do calculo: 1 minuto. Unidade: percentual; escala ancorada em 0 e 100.
+Com a margem automatica da UI, o eixo vertical da captura vai de 0 a 110.
+A serie sobe de 0% para 50%, 66,67%, 75% e 80%. A amostra de uma falta seguida por quatro hits e os
+tempos estao em depois-hit-rate-warmup.txt. E um exemplo controlado, nao uma previsao de producao.
+
+3. Transicoes do breaker da partner-flaky
+
+PromQL:
+sum by (to) (quotation_breaker_transitions_total{partner="partner-flaky"})
+
+Janela do grafico: 5 minutos; inicio 2026-12-17 18:35:45 UTC; fim fixado em
+2026-12-17 18:40:45 UTC.
+Cada linha e a contagem cumulativa de entradas no estado indicado por `to`. Ao fim da janela,
+os totais eram `closed=1`, `half_open=8` e `open=9`. As transicoes por par `from`/`to` eram:
+`closed->open=2`, `open->half_open=8`, `half_open->open=7` e `half_open->closed=1`.
+A captura mostra os degraus temporais e a passagem da partner-flaky por `half_open`; o estado
+voltou a `open` apos falhas posteriores.
+
+Nota: o baseline nao tinha circuito nem cache e, por isso, nao emite serie de breaker ou hit rate.

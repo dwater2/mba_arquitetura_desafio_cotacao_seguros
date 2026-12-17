@@ -1,0 +1,14 @@
+Evidencia ANTES — p95 do POST /quotes
+
+PromQL:
+label_replace(histogram_quantile(0.95,sum by (le)(rate(http_server_request_duration_seconds_bucket{http_route="/quotes"}[1m]))),"series","p95","",".*") or label_replace(vector(0),"series","scale_min","",".*") or label_replace(vector(10),"series","scale_max","",".*")
+
+Janela exibida no Prometheus: últimos 5 minutos.
+Janela de taxa da consulta: 1 minuto.
+Rota: POST /quotes.
+Unidade da série: segundos.
+Fim da janela: 2026-12-17 18:32:00 UTC, após a execução baseline de 18:31:30–18:31:54 UTC e antes da implementação.
+As séries constantes scale_min=0 e scale_max=10 fixam a escala vertical de comparação.
+
+Limite desta captura: no baseline não existem métricas de breaker ou cache. Portanto, esta
+execução só pode demonstrar o p95; não há série de estado do breaker nem hit rate a capturar.

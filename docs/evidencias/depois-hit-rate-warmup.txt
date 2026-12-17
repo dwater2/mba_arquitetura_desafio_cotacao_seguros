@@ -1,0 +1,37 @@
+Evidencia do aquecimento controlado usado no grafico Prometheus de hit rate.
+O hit rate e propriedade desta carga sintetica; nao representa producao.
+
+PromQL:
+label_replace(100*sum(increase(quotation_cache_requests_total{result="hit"}[1m]))/sum(increase(quotation_cache_requests_total{result=~"hit|miss"}[1m])),"series","hit_rate_percent","",".*") or label_replace(vector(0),"series","scale_min","",".*") or label_replace(vector(100),"series","scale_max","",".*")
+
+Janela do grafico: 2 minutos; fim fixado em 2026-12-17 18:46:25 UTC.
+Janela movel do calculo: 1 minuto. Eixo: percentual, ancorado em 0 e 100.
+
+Comando do cliente: PowerShell `Invoke-RestMethod -Uri http://localhost:8080/quotes -Method Post`,
+com `X-Tenant-Id: corretora-b` e `Content-Type: application/json`. Corpos sinteticos usados:
+- Miss TST0004: driver.document=44444444444, birth_year=1980; vehicle.plate=TST0004,
+  model=Onix 1.0, year=2020, value_cents=7500000; coverage=comprehensive.
+- Cache TST0003: mesmos campos, com driver.document=33333333333 e vehicle.plate=TST0003.
+
+Preparacao, fora da janela medida:
+- 18:43:06 UTC: POST /quotes, tenant corretora-b, risco sintetico TST0003; resposta live completa
+  com tres cotacoes, armazenada no Redis.
+- Contadores da carga anterior e desta preparacao ja estavam fora de increase(...[1m]) no inicio
+  da amostra medida.
+
+Amostra medida, tenant corretora-b:
+- 18:45:22 UTC: POST de um risco novo TST0004; resposta live degradada, duas cotacoes e
+  partner-flaky indisponivel. Conta como miss.
+- 18:45:34, 18:45:44, 18:45:54 e 18:46:04 UTC: repeticao de TST0003; as quatro respostas foram
+  HTTP 200 completas servidas do cache (source=cache), sem nova chamada a parceiras.
+- O quarto hit foi exportado para Prometheus as 18:46:15 UTC.
+
+Valores consultados na serie:
+- 18:45:35-18:45:40 UTC: 0%.
+- 18:45:45-18:45:50 UTC: 50%.
+- 18:45:55-18:46:00 UTC: 66,67%.
+- 18:46:05-18:46:10 UTC: 75%.
+- 18:46:15-18:46:25 UTC: 80%.
+
+A captura mostra a curva temporal do miss seguido por hits, nao apenas um valor final. As
+requisicoes usam dados sinteticos e nenhum corpo de pedido e registrado neste arquivo.

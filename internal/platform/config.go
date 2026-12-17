@@ -4,14 +4,23 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 type Config struct {
-	Port      string
-	Partners  []Partner
-	Tenants   []string
-	Telemetry Telemetry
+	Port                    string
+	Partners                []Partner
+	Tenants                 []string
+	Telemetry               Telemetry
+	PartnerTimeout          time.Duration
+	BreakerFailureThreshold int
+	BreakerFailureWindow    time.Duration
+	BreakerOpenDuration     time.Duration
+	RedisAddress            string
+	CacheTTL                time.Duration
+	CacheKeySecret          string
 }
 
 type Partner struct {
@@ -35,6 +44,15 @@ const defaultCollector = "http://localhost:4317"
 
 const defaultServiceName = "quotation-api"
 
+const (
+	defaultPartnerTimeout          = 2 * time.Second
+	defaultBreakerFailureThreshold = 3
+	defaultBreakerFailureWindow    = 10 * time.Second
+	defaultBreakerOpenDuration     = 10 * time.Second
+	defaultRedisAddress            = "localhost:6379"
+	defaultCacheTTL                = 300 * time.Second
+)
+
 func LoadConfig(env func(string) string) (Config, error) {
 	cfg := Config{Port: text(env, "PORT", "8080")}
 
@@ -48,7 +66,53 @@ func LoadConfig(env func(string) string) (Config, error) {
 	if cfg.Telemetry, err = parseTelemetry(env); err != nil {
 		return Config{}, err
 	}
+	if cfg.PartnerTimeout, err = duration(env, "PARTNER_TIMEOUT", defaultPartnerTimeout); err != nil {
+		return Config{}, err
+	}
+	if cfg.BreakerFailureThreshold, err = positiveInt(env, "BREAKER_FAILURE_THRESHOLD", defaultBreakerFailureThreshold); err != nil {
+		return Config{}, err
+	}
+	if cfg.BreakerFailureWindow, err = duration(env, "BREAKER_FAILURE_WINDOW", defaultBreakerFailureWindow); err != nil {
+		return Config{}, err
+	}
+	if cfg.BreakerOpenDuration, err = duration(env, "BREAKER_OPEN_DURATION", defaultBreakerOpenDuration); err != nil {
+		return Config{}, err
+	}
+	if cfg.RedisAddress = strings.TrimSpace(text(env, "REDIS_ADDRESS", defaultRedisAddress)); cfg.RedisAddress == "" {
+		return Config{}, fmt.Errorf("REDIS_ADDRESS: must not be empty")
+	}
+	if cfg.CacheTTL, err = duration(env, "CACHE_TTL", defaultCacheTTL); err != nil {
+		return Config{}, err
+	}
+	cfg.CacheKeySecret = strings.TrimSpace(env("CACHE_KEY_SECRET"))
+	if cfg.CacheKeySecret != "" && len([]byte(cfg.CacheKeySecret)) < 32 {
+		return Config{}, fmt.Errorf("CACHE_KEY_SECRET: must contain at least 32 bytes")
+	}
 	return cfg, nil
+}
+
+func duration(env func(string) string, name string, fallback time.Duration) (time.Duration, error) {
+	raw := strings.TrimSpace(env(name))
+	if raw == "" {
+		return fallback, nil
+	}
+	value, err := time.ParseDuration(raw)
+	if err != nil || value <= 0 {
+		return 0, fmt.Errorf("%s: expected a positive duration, got %q", name, raw)
+	}
+	return value, nil
+}
+
+func positiveInt(env func(string) string, name string, fallback int) (int, error) {
+	raw := strings.TrimSpace(env(name))
+	if raw == "" {
+		return fallback, nil
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value <= 0 {
+		return 0, fmt.Errorf("%s: expected a positive integer, got %q", name, raw)
+	}
+	return value, nil
 }
 
 func parseTelemetry(env func(string) string) (Telemetry, error) {

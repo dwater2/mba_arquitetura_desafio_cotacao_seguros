@@ -1,12 +1,14 @@
 package quotation
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/partner"
 	"github.com/GuilhermeOliveira591/mba_arquitetura_desafio_cotacao_seguros/internal/platform"
 )
 
@@ -92,20 +94,40 @@ func TestQuotesRejectsInvalidBody(t *testing.T) {
 	}
 }
 
-func TestQuotesResponds502WithTheNameOfThePartnerThatWentDown(t *testing.T) {
+func TestQuotesReturnsDegradedPartialQuotationWhenPartnerFails(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-flaky"}
 	response := postQuotes(testAPI(quoter), "corretora-a", validBody)
 
-	if response.Code != http.StatusBadGateway {
-		t.Fatalf("status %d, expected 502", response.Code)
+	if response.Code != http.StatusOK {
+		t.Fatalf("status %d, expected 200: %s", response.Code, response.Body)
 	}
 
-	var body platform.ErrorBody
+	var body Response
 	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
 		t.Fatalf("unreadable error: %v", err)
 	}
-	if body.Partner != "partner-flaky" {
-		t.Errorf("partner blamed %q, expected partner-flaky", body.Partner)
+	if !body.Degraded || body.Source != "live" {
+		t.Fatalf("response does not identify degradation: %+v", body)
+	}
+	if len(body.UnavailablePartners) != 1 || body.UnavailablePartners[0] != "partner-flaky" {
+		t.Errorf("unavailable partners %v, want [partner-flaky]", body.UnavailablePartners)
+	}
+	if len(body.Quotes) != 2 {
+		t.Errorf("partial response has %d quotes, want 2", len(body.Quotes))
+	}
+}
+
+type unavailableQuoter struct{}
+
+func (unavailableQuoter) Quote(_ context.Context, p platform.Partner, _ any) (partner.Quote, error) {
+	return partner.Quote{}, &partner.Error{Partner: p.Name, Status: http.StatusServiceUnavailable, Reason: "unavailable"}
+}
+
+func TestQuotesReturns502WhenNoPartnerCanProvideAQuote(t *testing.T) {
+	api := NewAPI(NewService(threePartners, unavailableQuoter{}), []string{"corretora-a"})
+	response := postQuotes(api.Routes(), "corretora-a", validBody)
+	if response.Code != http.StatusBadGateway {
+		t.Fatalf("status %d, want 502: %s", response.Code, response.Body)
 	}
 }
 

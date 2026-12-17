@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -52,7 +53,12 @@ func (f *fakeQuoter) Quote(_ context.Context, p platform.Partner, request any) (
 	if p.Name == f.failOn {
 		return partner.Quote{}, &partner.Error{Partner: p.Name, Status: 503, Reason: "partner answered 503"}
 	}
-	return partner.Quote{Partner: p.Name, PremiumCents: f.premiums[p.Name], Currency: "BRL"}, nil
+	return partner.Quote{
+		Partner:         p.Name,
+		PremiumCents:    f.premiums[p.Name],
+		Currency:        "BRL",
+		ValidForSeconds: 300,
+	}, nil
 }
 
 func defaultPremiums() map[string]int64 {
@@ -97,21 +103,133 @@ func TestQuoteCallsThePartnersSerially(t *testing.T) {
 	}
 }
 
-func TestOnePartnerDownBringsDownTheWholeRequest(t *testing.T) {
+func TestOnePartnerDownReturnsDegradedPartialQuotation(t *testing.T) {
 	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-flaky"}
 
-	_, err := NewService(threePartners, quoter).Quote(context.Background(), "corretora-a", validRequest())
-	if err == nil {
-		t.Fatal("one partner down and the request answered success — there is a fallback where there should be none")
+	response, err := NewService(threePartners, quoter).Quote(context.Background(), "corretora-a", validRequest())
+	if err != nil {
+		t.Fatalf("Quote: %v", err)
+	}
+	if !response.Degraded || response.Source != "live" {
+		t.Fatalf("response %+v is not identified as a degraded live quotation", response)
+	}
+	if len(response.Quotes) != 2 || len(response.UnavailablePartners) != 1 ||
+		response.UnavailablePartners[0] != "partner-flaky" {
+		t.Fatalf("unexpected partial quotation: %+v", response)
+	}
+	if last := quoter.calls[len(quoter.calls)-1]; last != "partner-degrading" {
+		t.Errorf("last partner called was %q, expected partner-degrading after the failure", last)
+	}
+}
+
+type memoryQuoteCache struct {
+	values map[string][]partner.Quote
+	keys   []string
+}
+
+type unavailableQuoteCache struct{}
+
+func (unavailableQuoteCache) Get(context.Context, string) ([]partner.Quote, bool, error) {
+	return nil, false, errors.New("Redis unavailable")
+}
+
+func (unavailableQuoteCache) Set(context.Context, string, []partner.Quote, time.Duration) error {
+	return errors.New("Redis unavailable")
+}
+
+func (c *memoryQuoteCache) Get(_ context.Context, key string) ([]partner.Quote, bool, error) {
+	c.keys = append(c.keys, key)
+	quotes, ok := c.values[key]
+	return quotes, ok, nil
+}
+
+func (c *memoryQuoteCache) Set(_ context.Context, key string, quotes []partner.Quote, _ time.Duration) error {
+	if c.values == nil {
+		c.values = make(map[string][]partner.Quote)
+	}
+	c.values[key] = append([]partner.Quote(nil), quotes...)
+	return nil
+}
+
+func TestCacheIsTenantScopedAndServesOnlyCompleteQuotation(t *testing.T) {
+	cacheStore := &memoryQuoteCache{}
+	quoter := &fakeQuoter{premiums: defaultPremiums()}
+	service := NewService(threePartners, quoter, Dependencies{
+		Cache:       cacheStore,
+		CacheTTL:    300 * time.Second,
+		CacheSecret: []byte("test-secret"),
+	})
+	request := validRequest()
+
+	first, err := service.Quote(context.Background(), "corretora-a", request)
+	if err != nil {
+		t.Fatalf("first quote: %v", err)
+	}
+	hit, err := service.Quote(context.Background(), "corretora-a", request)
+	if err != nil {
+		t.Fatalf("cached quote: %v", err)
+	}
+	otherTenant, err := service.Quote(context.Background(), "corretora-b", request)
+	if err != nil {
+		t.Fatalf("other tenant quote: %v", err)
 	}
 
-	var failure *partner.Error
-	if !errors.As(err, &failure) || failure.Partner != "partner-flaky" {
-		t.Fatalf("error %v does not identify the partner that failed", err)
+	if first.Source != "live" || hit.Source != "cache" || otherTenant.Source != "live" {
+		t.Fatalf("unexpected sources: first=%q hit=%q otherTenant=%q",
+			first.Source, hit.Source, otherTenant.Source)
 	}
+	if len(quoter.calls) != 6 {
+		t.Errorf("partner calls %d, want 6 (three for each tenant, none for same-tenant hit)", len(quoter.calls))
+	}
+	if len(cacheStore.keys) != 3 || cacheStore.keys[0] != cacheStore.keys[1] ||
+		cacheStore.keys[0] == cacheStore.keys[2] {
+		t.Errorf("cache keys do not preserve tenant isolation: %v", cacheStore.keys)
+	}
+}
 
-	if last := quoter.calls[len(quoter.calls)-1]; last != "partner-flaky" {
-		t.Errorf("last partner called was %q, expected partner-flaky", last)
+func TestPartialQuotationIsNotCached(t *testing.T) {
+	cacheStore := &memoryQuoteCache{}
+	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-flaky"}
+	service := NewService(threePartners, quoter, Dependencies{
+		Cache:       cacheStore,
+		CacheTTL:    300 * time.Second,
+		CacheSecret: []byte("test-secret"),
+	})
+
+	for i := 0; i < 2; i++ {
+		response, err := service.Quote(context.Background(), "corretora-a", validRequest())
+		if err != nil {
+			t.Fatalf("quote %d: %v", i+1, err)
+		}
+		if !response.Degraded {
+			t.Fatalf("quote %d was not marked degraded", i+1)
+		}
+	}
+	if len(quoter.calls) != 6 {
+		t.Fatalf("partial quotation was cached: partner calls %d, want 6", len(quoter.calls))
+	}
+	if len(cacheStore.values) != 0 {
+		t.Fatalf("partial quotation created %d cache entries, want none", len(cacheStore.values))
+	}
+}
+
+func TestCacheFailureFallsBackToLivePartners(t *testing.T) {
+	quoter := &fakeQuoter{premiums: defaultPremiums()}
+	service := NewService(threePartners, quoter, Dependencies{
+		Cache:       unavailableQuoteCache{},
+		CacheTTL:    300 * time.Second,
+		CacheSecret: []byte("test-secret"),
+	})
+
+	response, err := service.Quote(context.Background(), "corretora-a", validRequest())
+	if err != nil {
+		t.Fatalf("Quote with unavailable cache: %v", err)
+	}
+	if response.Source != "live" || response.Degraded {
+		t.Fatalf("unexpected response after cache failure: %+v", response)
+	}
+	if len(quoter.calls) != len(threePartners) {
+		t.Fatalf("queried %d partners, want %d after cache failure", len(quoter.calls), len(threePartners))
 	}
 }
 
@@ -150,4 +268,49 @@ func serialize(t *testing.T, v any) string {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 	return string(b)
+}
+
+func TestNoPartnerQuotesReturnsPartnerFailure(t *testing.T) {
+	quoter := &fakeQuoter{premiums: defaultPremiums(), failOn: "partner-slow"}
+	_, err := NewService(threePartners[:1], quoter).Quote(
+		context.Background(), "corretora-a", validRequest())
+	var failure *partner.Error
+	if !errors.As(err, &failure) || failure.Partner != "partner-slow" {
+		t.Fatalf("error %v does not identify the failed partner", err)
+	}
+}
+
+func TestEffectiveCacheTTLDoesNotExceedPartnerValidity(t *testing.T) {
+	service := NewService(threePartners, &fakeQuoter{}, Dependencies{CacheTTL: 300 * time.Second})
+	ttl := service.effectiveTTL([]partner.Quote{
+		{ValidForSeconds: 300},
+		{ValidForSeconds: 90},
+	})
+	if ttl != 90*time.Second {
+		t.Errorf("effective TTL %s, want 90s", ttl)
+	}
+	if service.effectiveTTL([]partner.Quote{{ValidForSeconds: 0}}) != 0 {
+		t.Error("quote without a positive validity was cacheable")
+	}
+}
+
+func TestCachedResponseContainsNoRequestPII(t *testing.T) {
+	cacheStore := &memoryQuoteCache{}
+	service := NewService(threePartners[:1], &fakeQuoter{premiums: defaultPremiums()}, Dependencies{
+		Cache:       cacheStore,
+		CacheTTL:    300 * time.Second,
+		CacheSecret: []byte("test-secret"),
+	})
+	if _, err := service.Quote(context.Background(), "corretora-a", validRequest()); err != nil {
+		t.Fatalf("Quote: %v", err)
+	}
+	encoded, err := json.Marshal(cacheStore.values)
+	if err != nil {
+		t.Fatalf("marshal cache values: %v", err)
+	}
+	for _, privateValue := range []string{"12345678901", "ABC1D23"} {
+		if strings.Contains(string(encoded), privateValue) {
+			t.Errorf("cache entry contains private value %q", privateValue)
+		}
+	}
 }

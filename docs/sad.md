@@ -137,7 +137,9 @@ flowchart LR
 O “hoje” abaixo foi medido nesta máquina em `docs/evidencias/antes-reproduce.txt`, com a carga
 padrão (10 requisições sequenciais e 200 com 50 em voo). A métrica Prometheus é um histograma
 bucketizado e estima quantis; o p95 do relatório loadgen é calculado a partir das amostras e é a
-referência comparativa principal.
+referência comparativa principal. O relatório também mede respostas HTTP 200 e vazão da etapa de
+carga. Vazão é o total de requisições concluídas dividido pelo tempo decorrido dessa etapa; não é
+uma medição isolada da capacidade de uma parceira nem uma previsão de produção.
 
 | ID | Requisito | Métrica | Hoje | Alvo PoC | Método e origem |
 |---|---|---|---:|---:|---|
@@ -147,6 +149,7 @@ referência comparativa principal.
 | RNF-04 | Isolamento de cotações | colisões entre tenants | sem cache, portanto não aplicável | 0 colisões | teste de mesmo risco com dois tenants e inspeção da chave Redis |
 | RNF-05 | Visibilidade operacional | atraso de série no Prometheus | scrape a cada 5 s; export periódico OTel de 10 s | estado e contadores visíveis em até 20 s | Prometheus scrape + export periódico já configurados; validado durante execução controlada |
 | RNF-06 | Privacidade de telemetria | atributos proibidos | não há métricas de negócio no starter | 0 ocorrências de CPF, placa e `quote_id` | revisão dos atributos e teste de instrumentação |
+| RNF-07 | Vazão da API sob carga padrão | requisições concluídas por segundo (req/s) | 8,1 req/s | ≥ 8,1 req/s | relatório loadgen em `docs/evidencias/antes-reproduce.txt`: etapa de carga com 200 requisições e 50 em voo, 24,83 s; o alvo é um piso de não regressão medido pela mesma carga, não um SLA de produção |
 
 ## 4. Detalhamento da arquitetura
 
